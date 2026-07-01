@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora CRTM05 - Transformaciones geodesicas CR</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --panel: #ffffff;
+      --text: #17211c;
+      --muted: #5c6b63;
+      --line: #d8e0dc;
+      --accent: #0f766e;
+      --accent-dark: #0b5f59;
+      --warn-bg: #fff7ed;
+      --warn-line: #fed7aa;
+      --warn-text: #7c2d12;
+      --shadow: 0 10px 28px rgba(23, 33, 28, 0.08);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.45;
+    }
+
+    header {
+      padding: 24px clamp(16px, 4vw, 48px) 16px;
+      border-bottom: 1px solid var(--line);
+      background: #ffffff;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.45rem, 2.2vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 22px auto 40px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 390px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    section, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    section {
+      padding: 18px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 9px 10px;
+      font: inherit;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.9rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.22);
+      border-color: var(--accent);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .check {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      margin: 4px 0 14px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .check input {
+      width: auto;
+      margin-top: 3px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    button {
+      border: 1px solid var(--accent);
+      border-radius: 7px;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #ffffff;
+      color: var(--accent-dark);
+    }
+
+    button:hover { filter: brightness(0.97); }
+
+    .result {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfb;
+      min-width: 0;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+
+    .metric strong {
+      display: block;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+      overflow-wrap: anywhere;
+    }
+
+    .notice {
+      border: 1px solid var(--warn-line);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      padding: 11px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      margin-top: 12px;
+    }
+
+    .hidden { display: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px;
+      text-align: right;
+      vertical-align: top;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    th {
+      text-align: right;
+      color: var(--muted);
+      font-family: Arial, Helvetica, sans-serif;
+      background: #fbfcfb;
+      position: sticky;
+      top: 0;
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+
+    .table-wrap {
+      max-height: 360px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .result { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Calculadora CRTM05 para Costa Rica</h1>
+    <p>Transformaciones CR05 / CR-SIRGAS y CR-SIRGAS 2019.24 / 2014.59, basadas en los parámetros oficiales.</p>
+  </header>
+
+  <main>
+    <nav class="tabs" aria-label="Transformaciones">
+      <button class="tab active" data-tab="cr05">CR05 / CR-SIRGAS</button>
+      <button class="tab" data-tab="epoch">2019.24 / 2014.59</button>
+    </nav>
+
+    <div id="cr05" class="grid">
+      <section>
+        <h2>Entrada puntual</h2>
+        <label>Norte CRTM05 (m)
+          <input id="cr05-north" type="number" step="0.000001" value="1096415.9907862947">
+        </label>
+        <label>Este CRTM05 (m)
+          <input id="cr05-east" type="number" step="0.000001" value="533835.370262573">
+        </label>
+        <label>Altura elipsoidal (m)
+          <input id="cr05-height" type="number" step="0.000001" value="721.8458690973357">
+        </label>
+        <label>Sentido
+          <select id="cr05-source">
+            <option value="CR05">CR05 a CR-SIRGAS</option>
+            <option value="CR-SIRGAS">CR-SIRGAS a CR05</option>
+          </select>
+        </label>
+        <label class="check">
+          <input id="cr05-match-excel" type="checkbox" checked>
+          <!-- <span>Reproducir Excel: norte/este calculados con altura 0; la altura se transforma con la altura ingresada.</span> -->
+		  <span><B>norte/este calculados con altura 0</B> (tal como la fuente de cálculo original); la altura se transforma con la altura ingresada.</span>
+        </label>
+        <div class="actions">
+          <button id="cr05-calc">Calcular</button>
+          <button id="cr05-clear" class="secondary">Limpiar tabla</button>
+        </div>
+        <!-- <div class="notice">Advertencia tecnica: si desactiva la compatibilidad Excel, norte y este usan la altura ingresada y pueden variar respecto al libro original.</div> -->
+		<div class="notice">Advertencia técnica: si desactiva <B>norte/este...</B> usará la altura ingresada en estos ejes y pueden variar respecto a la fuente de cálculo original.</div>
+      </section>
+
+      <section>
+        <h2>Resultado</h2>
+        <div class="result">
+          <div class="metric"><span>Norte salida</span><strong id="cr05-out-n">-</strong></div>
+          <div class="metric"><span>Este salida</span><strong id="cr05-out-e">-</strong></div>
+          <div class="metric"><span>Altura salida</span><strong id="cr05-out-h">-</strong></div>
+        </div>
+        <h2>Procesamiento por tabla</h2>
+		 <p class="small">Pegue en este espacio la lista de coordenadas.</p>
+        <textarea id="cr05-batch" spellcheck="false">norte,este,altura
+1096415.9907862947,533835.370262573,721.8458690973357
+110585.8975167,500000,0</textarea>
+        <div class="actions">
+          <button id="cr05-run-batch">Procesar tabla</button>
+          <button id="cr05-copy" class="secondary">Copiar CSV resultado</button>
+        </div>
+        <p class="small">Columnas aceptadas: <code>norte,este,altura</code>. Separador: coma, punto y coma, tabulador o espacios. Si no hay encabezado, se asume ese orden.</p>
+        <div id="cr05-table" class="table-wrap hidden"></div>
+      </section>
+    </div>
+
+    <div id="epoch" class="grid hidden">
+      <section>
+        <h2>Entrada puntual</h2>
+        <label>Norte CRTM05 (m)
+          <input id="ep-north" type="number" step="0.000001" value="1096415.9907862947">
+        </label>
+        <label>Este CRTM05 (m)
+          <input id="ep-east" type="number" step="0.000001" value="533835.370262573">
+        </label>
+        <label>Altura elipsoidal (m)
+          <input id="ep-height" type="number" step="0.000001" value="721.8458690973357">
+        </label>
+        <div class="row">
+          <label>Epoca de entrada
+            <select id="ep-source">
+              <option value="2019.24">2019.24 a 2014.59</option>
+              <option value="2014.59">2014.59 a 2019.24</option>
+            </select>
+          </label>
+          <label>Metodo
+            <select id="ep-method">
+              <option value="molodensky_badekas">Molodensky-Badekas 10p</option>
+              <option value="molodensky">Molodensky 3 parametros</option>
+              <option value="polynomial">Polinomico 4to orden</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="ep-calc">Calcular</button>
+          <button id="ep-clear" class="secondary">Limpiar tabla</button>
+        </div>
+        <div class="notice">El metodo polinomico no usa altura; devuelve la misma altura de entrada.</div>
+      </section>
+
+      <section>
+        <h2>Resultado</h2>
+        <div class="result">
+          <div class="metric"><span>Norte salida</span><strong id="ep-out-n">-</strong></div>
+          <div class="metric"><span>Este salida</span><strong id="ep-out-e">-</strong></div>
+          <div class="metric"><span>Altura salida</span><strong id="ep-out-h">-</strong></div>
+        </div>
+        <h2>Procesamiento por tabla</h2>
+        <textarea id="ep-batch" spellcheck="false">norte,este,altura
+1096415.9907862947,533835.370262573,721.8458690973357
+1107346.57488,472470.36404,0</textarea>
+        <div class="actions">
+          <button id="ep-run-batch">Procesar tabla</button>
+          <button id="ep-copy" class="secondary">Copiar CSV resultado</button>
+        </div>
+        <p class="small">Columnas aceptadas: <code>norte,este,altura</code>. Separador: coma, punto y coma, tabulador o espacios. Si no hay encabezado, se asume ese orden.</p>
+        <div id="ep-table" class="table-wrap hidden"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const RHO = 180.0 / Math.PI;
+    const K0 = 0.9999;
+    const FALSE_EASTING = 500000.0;
+    const NORTH_ORIGIN = 1105854.833;
+    const LAT_ORIGIN_DEG = 10.0;
+    const LON_ORIGIN_WEST_DEG = 84.0;
+    const WGS84_A = 6378137.0;
+    const WGS84_B = 6356752.3142;
+    const WGS84_E2 = 0.006694379988;
+
+    const GEODETIC_FROM_CRTM05_LAT = [
+      9.0409565649e-06, -2.45028791e-15, -1.2495840607e-13,
+      -7.0757685655e-22, -1.1521134402e-19, 1.9943026583e-29,
+      -3.0559394456e-27, 1.3046813919e-27, 0.0,
+      -1.0193161929e-33, 1.2306633065e-33
+    ];
+
+    const GEODETIC_FROM_CRTM05_LON = [
+      9.1208117495e-06, 2.5212422825e-13, 1.1978199332e-19,
+      -3.9927331108e-20, 5.3630676427e-27, -5.3630676427e-27,
+      1.3528931645e-33, -2.7057863289e-33, 2.7057863289e-34
+    ];
+
+    const CRTM05_FROM_GEODETIC_NORTH = [
+      6337358.11, 10883.9934, 545417.8846, 19956.7312, 2997671.1627,
+      -3582.8519, -1085687.4633, 221634.9321, -7723.2841,
+      -1949714.4689, 1103101.2998
+    ];
+
+    const CRTM05_FROM_GEODETIC_EAST = [
+      6281872.8296, -1100470.687, -3122429.6801, 990475.2476,
+      172800.8246, -894370.1807, 225949.7249, -2305563.8829, 218688.68
+    ];
+
+    const HELMERT_CR05 = {
+      "CR05": {
+        xt: -0.1696, yt: 0.3531, zt: 0.5185, m: 0.0000000369335,
+        ex: 0.000000164107, ey: -0.000000791448, ez: 0.000000167047
+      },
+      "CR-SIRGAS": {
+        xt: 0.1696, yt: -0.3531, zt: -0.5185, m: -0.0000000369335,
+        ex: -0.000000164107, ey: 0.000000791448, ez: -0.000000167047
+      }
+    };
+
+    const POLYNOMIAL_PARAMS = {
+      "2019.24": {
+        y0: 1107346.57488,
+        x0: 472470.36404,
+        north: [
+          1107346.50847727, 2.33790196076687e-03, 1.36930484902667e-02,
+          -1.86370649579892e-04, 6.67297095162236e-06, 1.15828869364225e-04,
+          8.47654953878416e-05, 7.85303418097856e-05, -1.35939218189127e-05,
+          4.02088212189265e-05, 2.83652011825104e-05, -3.65579721360423e-05,
+          -1.04612699215982e-04, -2.32914101551436e-05, -2.69601919371217e-05
+        ],
+        east: [
+          472470.312216984, -1.37634091884568e-02, 2.50855491203929e-03,
+          1.86391688146774e-04, 3.1027046982989e-05, -3.6558581699561e-05,
+          3.34851555597033e-05, 1.61988689185526e-04, 3.79250978894337e-05,
+          2.52915821312987e-05, -1.22033372398571e-04, -2.22254489726431e-04,
+          -1.75623017775711e-04, 1.63830360462911e-05, 2.82948223495933e-05
+        ]
+      },
+      "2014.59": {
+        y0: 1107346.50839778,
+        x0: 472470.3122,
+        north: [
+          1107346.57480495, -2.33790378884512e-03, -1.36930478260261e-02,
+          1.86370647372852e-04, -6.673058188502e-06, -1.15828867470821e-04,
+          -8.47654962167778e-05, -7.85302767413958e-05, 1.3593926832025e-05,
+          -4.02088157123981e-05, -2.83652034930008e-05, 3.6557996470163e-05,
+          1.04612673966161e-04, 2.32914026420468e-05, 2.69601900537763e-05
+        ],
+        east: [
+          472470.364018572, 1.37634085171074e-02, -2.50855674217019e-03,
+          -1.86391661744997e-04, -3.1026993418305e-05, 3.65585651445768e-05,
+          -3.34851840874685e-05, -1.61988673737936e-04, -3.79250514404031e-05,
+          -2.52915756149414e-05, 1.22033388379685e-04, 2.22254461492827e-04,
+          1.75622926973446e-04, -1.63830893219616e-05, -2.82948129301465e-05
+        ]
+      }
+    };
+
+    function pow2(x) { return x * x; }
+    function pow3(x) { return x * x * x; }
+    function pow4(x) { const x2 = x * x; return x2 * x2; }
+    function pow5(x) { return x * x * x * x * x; }
+
+    function crtm05ToGeodetic(north, east, height = 0.0) {
+      const dnp = north / K0 - NORTH_ORIGIN;
+      const ep = (east - FALSE_EASTING) / K0;
+      const [b10, b20, b02, b30, b12, b40, b22, b04, b50, b32, b14] = GEODETIC_FROM_CRTM05_LAT;
+      const df = b10 * dnp + b20 * pow2(dnp) + b02 * pow2(ep) + b30 * pow3(dnp) +
+        b12 * dnp * pow2(ep) + b40 * pow4(dnp) + b22 * pow2(dnp) * pow2(ep) +
+        b04 * pow4(ep) + b50 * pow5(dnp) + b32 * pow3(dnp) * pow2(ep) +
+        b14 * dnp * pow4(ep);
+      const latRad = (LAT_ORIGIN_DEG + df) / RHO;
+
+      const [b01, b11, b21, b03, b31, b13, b41, b23, b05] = GEODETIC_FROM_CRTM05_LON;
+      const dl = b01 * ep + b11 * dnp * ep + b21 * pow2(dnp) * ep + b03 * pow3(ep) +
+        b31 * pow3(dnp) * ep + b13 * dnp * pow3(ep) + b41 * pow4(dnp) * ep +
+        b23 * pow2(dnp) * pow3(ep) + b05 * pow5(ep);
+      const lonRad = -Math.abs(dl - LON_ORIGIN_WEST_DEG) / RHO;
+      return { latRad, lonRad, height };
+    }
+
+    function geodeticToCrtm05(latRad, lonRad) {
+      const latDeg = latRad * RHO;
+      const lonWestDeg = -lonRad * RHO;
+      const df = (latDeg - LAT_ORIGIN_DEG) / RHO;
+      const dl = -(lonWestDeg - LON_ORIGIN_WEST_DEG) / RHO;
+
+      const [a10, a20, a02, a30, a12, a40, a22, a04, a50, a32, a14] = CRTM05_FROM_GEODETIC_NORTH;
+      const dnp = a10 * df + a20 * pow2(df) + a02 * pow2(dl) + a30 * pow3(df) +
+        a12 * df * pow2(dl) + a40 * pow4(df) + a22 * pow2(df) * pow2(dl) +
+        a04 * pow4(dl) + a50 * pow5(df) + a32 * pow3(df) * pow2(dl) +
+        a14 * df * pow4(dl);
+
+      const [a01, a11, a21, a03, a31, a13, a41, a23, a05] = CRTM05_FROM_GEODETIC_EAST;
+      const dep = a01 * dl + a11 * df * dl + a21 * pow2(df) * dl + a03 * pow3(dl) +
+        a31 * pow3(df) * dl + a13 * df * pow3(dl) + a41 * pow4(df) * dl +
+        a23 * pow2(df) * pow3(dl) + a05 * pow5(dl);
+
+      return {
+        north: (NORTH_ORIGIN + dnp) * K0,
+        east: FALSE_EASTING + dep * K0
+      };
+    }
+
+    function geodeticToEcef(geo) {
+      const sinLat = Math.sin(geo.latRad);
+      const cosLat = Math.cos(geo.latRad);
+      const rn = WGS84_A / Math.sqrt(1.0 - WGS84_E2 * sinLat * sinLat);
+      return {
+        x: (rn + geo.height) * cosLat * Math.cos(geo.lonRad),
+        y: (rn + geo.height) * cosLat * Math.sin(geo.lonRad),
+        z: ((1.0 - WGS84_E2) * rn + geo.height) * sinLat
+      };
+    }
+
+    function cbrtSigned(value) {
+      if (value === 0.0) return 0.0;
+      return Math.exp(Math.log(Math.abs(value)) / 3.0) * Math.sign(value);
+    }
+
+    function ecefToGeodetic(xyz) {
+      const r = Math.sqrt(xyz.x * xyz.x + xyz.y * xyz.y);
+      const e = ((xyz.z + WGS84_B) * WGS84_B / WGS84_A - WGS84_A) / r;
+      const f = ((xyz.z - WGS84_B) * WGS84_B / WGS84_A + WGS84_A) / r;
+      const p = (e * f + 1.0) * 4.0 / 3.0;
+      const q = (e * e - f * f) * 2.0;
+      const d = p * p * p + q * q;
+      let v;
+
+      if (d >= 0.0) {
+        const s = cbrtSigned(Math.sqrt(d) + q);
+        v = p / s - s;
+        v = -(q + q + v * v * v) / 3.0 / p;
+      } else {
+        const u = q / p / Math.sqrt(-p);
+        v = 2.0 * Math.sqrt(-p) * Math.cos(Math.atan((1.0 - u * u) / u) / 3.0);
+      }
+
+      const g = 0.5 * (e + Math.sqrt(e * e + v));
+      const t = Math.sqrt(g * g + (f - v * g) / (g + g - e)) - g;
+      const latRad = Math.atan((1.0 - t * t) * WGS84_A / (2.0 * WGS84_B * t));
+      const lonWestDeg = Math.atan(-xyz.y / xyz.x) * RHO;
+      const lonRad = -(lonWestDeg / RHO);
+      const s = WGS84_A * Math.sqrt(1.0 - WGS84_E2 * Math.sin(latRad) ** 2);
+      const height = r * Math.cos(latRad) + xyz.z * Math.sin(latRad) - s;
+      return { latRad, lonRad, height };
+    }
+
+    function helmertCr05(xyz, source) {
+      const p = HELMERT_CR05[source];
+      if (!p) throw new Error("Sentido CR05/CR-SIRGAS no valido.");
+      return {
+        x: p.xt + (1.0 + p.m) * (xyz.x - p.ex * xyz.y + p.ey * xyz.z),
+        y: p.yt + (1.0 + p.m) * (xyz.x * p.ez + xyz.y - p.ex * xyz.z),
+        z: p.zt + (1.0 + p.m) * (xyz.x * -p.ey + p.ex * xyz.y + xyz.z)
+      };
+    }
+
+    function transformCr05(north, east, height, source, matchExcel = true) {
+      if (north === 0.0 || east === 0.0) return { north: 0.0, east: 0.0, height: 0.0 };
+      const geo = crtm05ToGeodetic(north, east, height);
+      const planarGeo = { latRad: geo.latRad, lonRad: geo.lonRad, height: matchExcel ? 0.0 : height };
+      const planarOut = ecefToGeodetic(helmertCr05(geodeticToEcef(planarGeo), source));
+      const crtmOut = geodeticToCrtm05(planarOut.latRad, planarOut.lonRad);
+      const heightOut = ecefToGeodetic(helmertCr05(geodeticToEcef(geo), source)).height;
+      return { north: crtmOut.north, east: crtmOut.east, height: heightOut };
+    }
+
+    function epochSign(epoch) {
+      if (epoch === "2019.24") return 1.0;
+      if (epoch === "2014.59") return -1.0;
+      throw new Error("Epoca no soportada.");
+    }
+
+    function molodenskyBadekas(xyz, epoch) {
+      const sign = epochSign(epoch);
+      const xt = -0.053318 * sign;
+      const yt = 0.013557 * sign;
+      const zt = -0.070729 * sign;
+      const m = 0.000000020922 * sign;
+      const ex = 0.0000000592006 * sign;
+      const ey = -0.000000137653 * sign;
+      const ez = -0.0000000180836 * sign;
+      const x0 = 629134.9009;
+      const y0 = -6249130.4704;
+      const z0 = 1101655.6817;
+      return {
+        x: xt + (1.0 + m) * (xyz.x - x0) - (xyz.y - y0) * ez + (xyz.z - z0) * ey + x0,
+        y: yt + (1.0 + m) * (xyz.y - y0) + (xyz.x - x0) * ez - (xyz.z - z0) * ex + y0,
+        z: zt + (1.0 + m) * (xyz.z - z0) - (xyz.x - x0) * ey + (xyz.y - y0) * ex + z0
+      };
+    }
+
+    function molodensky3p(xyz, epoch) {
+      const sign = epochSign(epoch);
+      return {
+        x: xyz.x - 0.053318 * sign,
+        y: xyz.y + 0.013557 * sign,
+        z: xyz.z - 0.070729 * sign
+      };
+    }
+
+    function transformGeocentricEpoch(north, east, height, epoch, method) {
+      if (north === 0.0 || east === 0.0) return { north: 0.0, east: 0.0, height: height === 0.0 ? 0.0 : height };
+      const xyz = geodeticToEcef(crtm05ToGeodetic(north, east, height));
+      const xyzOut = method === "molodensky" ? molodensky3p(xyz, epoch) : molodenskyBadekas(xyz, epoch);
+      const geoOut = ecefToGeodetic(xyzOut);
+      const ne = geodeticToCrtm05(geoOut.latRad, geoOut.lonRad);
+      return { north: ne.north, east: ne.east, height: geoOut.height };
+    }
+
+    function transformPolynomial(north, east, height, epoch) {
+      if (north === 0.0 || east === 0.0) return { north: 0.0, east: 0.0, height };
+      const params = POLYNOMIAL_PARAMS[epoch];
+      if (!params) throw new Error("Epoca no soportada.");
+      const n = (north - params.y0) * 0.00001;
+      const e = (east - params.x0) * 0.00001;
+      const [a00, a10, a01, a20, a11, a02, a30, a21, a12, a03, a40, a31, a22, a13, a04] = params.north;
+      const [b00, b10, b01, b20, b11, b02, b30, b21, b12, b03, b40, b31, b22, b13, b04] = params.east;
+
+      const northOut = n * 100000.0 + a00 + a10 * n + a01 * e + a20 * pow2(n) +
+        a02 * pow2(e) + a11 * n * e + a03 * pow3(e) + a21 * pow2(n) * e +
+        a12 * n * pow2(e) + a30 * pow3(n) + a21 * pow2(n) * e + a03 * pow3(e) +
+        a40 * pow4(n) + a31 * pow3(n) * e + a22 * pow2(n) * pow2(e) +
+        a13 * n * pow3(e) + a04 * pow4(e);
+
+      const eastOut = e * 100000.0 + b00 + b10 * n + b01 * e + b20 * pow2(n) +
+        b02 * pow2(e) + b11 * n * e + b03 * pow3(e) + b21 * pow2(n) * e +
+        b12 * n * pow2(e) + b30 * pow3(n) + b21 * pow2(n) * e + b03 * pow3(e) +
+        b40 * pow4(n) + b31 * pow3(n) * e + b22 * pow2(n) * pow2(e) +
+        b13 * n * pow3(e) + b04 * pow4(e);
+
+      return { north: northOut, east: eastOut, height };
+    }
+
+    function transformEpoch(north, east, height, epoch, method) {
+      if (method === "polynomial") return transformPolynomial(north, east, height, epoch);
+      return transformGeocentricEpoch(north, east, height, epoch, method);
+    }
+
+    function numeric(id) {
+      const value = Number(document.getElementById(id).value);
+      if (!Number.isFinite(value)) throw new Error("Entrada numerica invalida.");
+      return value;
+    }
+
+    function fixed(value) {
+      return Number.isFinite(value) ? value.toFixed(12) : "-";
+    }
+
+    function setText(id, value) {
+      document.getElementById(id).textContent = fixed(value);
+    }
+
+    function renderPoint(prefix, input, output) {
+      setText(prefix + "-out-n", output.north);
+      setText(prefix + "-out-e", output.east);
+      setText(prefix + "-out-h", output.height);
+    }
+
+    function parseRows(text) {
+      const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      if (!lines.length) return [];
+      const split = line => line.split(/[,\t; ]+/).filter(Boolean);
+      let start = 0;
+      let headers = ["norte", "este", "altura"];
+      const first = split(lines[0]).map(v => v.toLowerCase());
+      if (first.some(v => Number.isNaN(Number(v)))) {
+        headers = first;
+        start = 1;
+      }
+      const indexOfAny = names => names.map(name => headers.indexOf(name)).find(index => index >= 0) ?? -1;
+      const northIdx = indexOfAny(["norte", "north"]);
+      const eastIdx = indexOfAny(["este", "east"]);
+      const heightIdx = indexOfAny(["altura", "height", "h"]);
+      if (northIdx < 0 || eastIdx < 0) throw new Error("La tabla debe contener norte y este.");
+
+      return lines.slice(start).map((line, i) => {
+        const parts = split(line);
+        const north = Number(parts[northIdx]);
+        const east = Number(parts[eastIdx]);
+        const height = heightIdx >= 0 && parts[heightIdx] !== undefined ? Number(parts[heightIdx]) : 0.0;
+        if (![north, east, height].every(Number.isFinite)) throw new Error("Fila invalida: " + (i + start + 1));
+        return { row: i + 1, north, east, height };
+      });
+    }
+
+    function rowsToCsv(rows) {
+      const columns = [
+        ["fila", "row"],
+        ["norte", "north"],
+        ["este", "east"],
+        ["altura", "height"],
+        ["norte_salida", "north_out"],
+        ["este_salida", "east_out"],
+        ["altura_salida", "height_out"]
+      ];
+      const body = rows.map(r => columns.map(([_, key]) => key === "row" ? r[key] : fixed(r[key])).join(","));
+      return [columns.map(([label]) => label).join(","), ...body].join("\n");
+    }
+
+    function renderTable(targetId, rows) {
+      const target = document.getElementById(targetId);
+      target.classList.remove("hidden");
+      const header = ["fila", "norte", "este", "altura", "norte_salida", "este_salida", "altura_salida"];
+      const htmlRows = rows.map(r => `
+        <tr>
+          <td>${r.row}</td><td>${fixed(r.north)}</td><td>${fixed(r.east)}</td><td>${fixed(r.height)}</td>
+          <td>${fixed(r.north_out)}</td><td>${fixed(r.east_out)}</td><td>${fixed(r.height_out)}</td>
+        </tr>`).join("");
+      target.innerHTML = `<table><thead><tr>${header.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${htmlRows}</tbody></table>`;
+    }
+
+    let lastCr05Csv = "";
+    let lastEpochCsv = "";
+
+    function calculateCr05() {
+      const input = {
+        north: numeric("cr05-north"),
+        east: numeric("cr05-east"),
+        height: numeric("cr05-height")
+      };
+      const source = document.getElementById("cr05-source").value;
+      const matchExcel = document.getElementById("cr05-match-excel").checked;
+      const output = transformCr05(input.north, input.east, input.height, source, matchExcel);
+      renderPoint("cr05", input, output);
+    }
+
+    function calculateEpoch() {
+      const input = {
+        north: numeric("ep-north"),
+        east: numeric("ep-east"),
+        height: numeric("ep-height")
+      };
+      const epoch = document.getElementById("ep-source").value;
+      const method = document.getElementById("ep-method").value;
+      const output = transformEpoch(input.north, input.east, input.height, epoch, method);
+      renderPoint("ep", input, output);
+    }
+
+    function runBatchCr05() {
+      const source = document.getElementById("cr05-source").value;
+      const matchExcel = document.getElementById("cr05-match-excel").checked;
+      const rows = parseRows(document.getElementById("cr05-batch").value).map(r => {
+        const out = transformCr05(r.north, r.east, r.height, source, matchExcel);
+        return { ...r, north_out: out.north, east_out: out.east, height_out: out.height };
+      });
+      renderTable("cr05-table", rows);
+      lastCr05Csv = rowsToCsv(rows);
+    }
+
+    function runBatchEpoch() {
+      const epoch = document.getElementById("ep-source").value;
+      const method = document.getElementById("ep-method").value;
+      const rows = parseRows(document.getElementById("ep-batch").value).map(r => {
+        const out = transformEpoch(r.north, r.east, r.height, epoch, method);
+        return { ...r, north_out: out.north, east_out: out.east, height_out: out.height };
+      });
+      renderTable("ep-table", rows);
+      lastEpochCsv = rowsToCsv(rows);
+    }
+
+    async function copyCsv(value) {
+      if (!value) return;
+      await navigator.clipboard.writeText(value);
+    }
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById("cr05").classList.toggle("hidden", button.dataset.tab !== "cr05");
+        document.getElementById("epoch").classList.toggle("hidden", button.dataset.tab !== "epoch");
+      });
+    });
+
+    document.getElementById("cr05-calc").addEventListener("click", () => safe(calculateCr05));
+    document.getElementById("ep-calc").addEventListener("click", () => safe(calculateEpoch));
+    document.getElementById("cr05-run-batch").addEventListener("click", () => safe(runBatchCr05));
+    document.getElementById("ep-run-batch").addEventListener("click", () => safe(runBatchEpoch));
+    document.getElementById("cr05-copy").addEventListener("click", () => safe(() => copyCsv(lastCr05Csv)));
+    document.getElementById("ep-copy").addEventListener("click", () => safe(() => copyCsv(lastEpochCsv)));
+    document.getElementById("cr05-clear").addEventListener("click", () => {
+      document.getElementById("cr05-table").classList.add("hidden");
+      document.getElementById("cr05-table").innerHTML = "";
+      lastCr05Csv = "";
+    });
+    document.getElementById("ep-clear").addEventListener("click", () => {
+      document.getElementById("ep-table").classList.add("hidden");
+      document.getElementById("ep-table").innerHTML = "";
+      lastEpochCsv = "";
+    });
+
+    function safe(fn) {
+      try {
+        const result = fn();
+        if (result && typeof result.catch === "function") result.catch(err => alert(err.message));
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    calculateCr05();
+    calculateEpoch();
+  </script>
+</body>
+</html>
