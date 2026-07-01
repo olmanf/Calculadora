@@ -253,10 +253,152 @@
       margin-top: 8px;
     }
 
+    footer {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto 28px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.3;
+    }
+
+    footer h2 {
+      margin: 0 0 7px;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+    }
+
+    .footer-links a {
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(11, 95, 89, 0.35);
+    }
+
+    .footer-links a:hover {
+      border-bottom-color: var(--accent-dark);
+    }
+
     @media (max-width: 860px) {
       .grid { grid-template-columns: 1fr; }
       .result { grid-template-columns: 1fr; }
       .row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      header {
+        padding: 16px 12px 12px;
+      }
+
+      h1 {
+        font-size: 1.25rem;
+      }
+
+      header p {
+        font-size: 0.88rem;
+      }
+
+      main {
+        width: calc(100% - 20px);
+        margin: 12px auto 24px;
+        gap: 12px;
+      }
+
+      section {
+        padding: 12px;
+      }
+
+      h2 {
+        font-size: 1rem;
+        margin-bottom: 10px;
+      }
+
+      label {
+        font-size: 0.88rem;
+      }
+
+      input, select, textarea {
+        padding: 8px 9px;
+        font-size: 0.92rem;
+      }
+
+      textarea {
+        min-height: 118px;
+        font-size: 0.82rem;
+      }
+
+      .tabs {
+        gap: 6px;
+      }
+
+      .tab {
+        flex: 1 1 150px;
+        padding: 9px 10px;
+        font-size: 0.9rem;
+      }
+
+      .actions {
+        gap: 8px;
+      }
+
+      .actions button {
+        flex: 1 1 100%;
+        padding: 10px 12px;
+      }
+
+      .metric {
+        padding: 10px;
+      }
+
+      .metric strong {
+        font-size: 0.92rem;
+      }
+
+      .notice, .small {
+        font-size: 0.8rem;
+      }
+
+      table {
+        font-size: 0.78rem;
+      }
+
+      th, td {
+        padding: 6px;
+      }
+
+      .table-wrap {
+        max-height: 300px;
+      }
+
+      footer {
+        width: calc(100% - 20px);
+        margin-bottom: 22px;
+        padding: 9px 11px;
+        font-size: 0.72rem;
+      }
+
+      footer h2 {
+        font-size: 0.82rem;
+        margin-bottom: 6px;
+      }
+
+      .footer-links {
+        gap: 5px 8px;
+      }
+
+      .footer-links a {
+        overflow-wrap: anywhere;
+      }
     }
   </style>
 </head>
@@ -319,7 +461,7 @@
           <button id="cr05-run-batch">Procesar tabla</button>
           <button id="cr05-copy" class="secondary">Copiar CSV resultado</button>
         </div>
-        <p class="small">Columnas aceptadas: <code>norte,este,altura</code>. Separador: coma, punto y coma, tabulador o espacios. Si no hay encabezado, se asume ese orden.</p>
+        <p class="small">Columnas aceptadas: <code>norte,este,altura</code>. Separador: coma, punto y coma, tabulador o espacios.</p>
         <div id="cr05-table" class="table-wrap hidden"></div>
       </section>
     </div>
@@ -373,11 +515,20 @@
           <button id="ep-run-batch">Procesar tabla</button>
           <button id="ep-copy" class="secondary">Copiar CSV resultado</button>
         </div>
-        <p class="small">Columnas aceptadas: <code>norte,este,altura</code>. Separador: coma, punto y coma, tabulador o espacios. Si no hay encabezado, se asume ese orden.</p>
+        <p class="small">Columnas aceptadas: <code>norte,este,altura</code>. Si no hay encabezado, se asume ese orden.</p>
         <div id="ep-table" class="table-wrap hidden"></div>
       </section>
     </div>
   </main>
+
+  <footer>
+    <h2>Enlaces de referencia</h2>
+    <div class="footer-links">
+      <a href="https://olmanf.github.io/Calculadora/excell/Transformaciones%202019-2014%20Ori.xlsm" target="_blank" rel="noopener">Excel 2019-2014</a>
+      <a href="https://olmanf.github.io/Calculadora/excell/Transformaciones%20CR05-CRSIRGAS%20Bursa-Wolf%20V3.xlsm" target="_blank" rel="noopener">Excel CR05-CRSIRGAS</a>
+      <a href="https://www.linkedin.com/in/olman-fuentes-aguilar" target="_blank" rel="noopener">LinkedIn Olman Fuentes Aguilar</a>
+    </div>
+  </footer>
 
   <script>
     "use strict";
